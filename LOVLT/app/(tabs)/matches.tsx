@@ -63,7 +63,7 @@ export default function MatchesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.background,
     },
     content: {
         flex: 1,
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     newMatchName: {
         fontSize: 14,
         fontWeight: '600',
-        color: Colors.text,
+        color: Colors.textSecondary,
     },
     messagesList: {
         paddingBottom: 20,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#f0f0f0',
+        borderBottomColor: Colors.border,
     },
     messageImage: {
         width: 60,

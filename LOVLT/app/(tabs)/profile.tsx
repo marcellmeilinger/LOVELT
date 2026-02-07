@@ -3,8 +3,10 @@ import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, SafeAreaVi
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { currentUser } from '@/data/mockProfile';
+import { useAuth } from '@/context/AuthContext';
 
 export default function ProfileScreen() {
+    const { signOut } = useAuth();
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -26,24 +28,31 @@ export default function ProfileScreen() {
                 {/* Action Buttons */}
                 <View style={styles.actionRow}>
                     <TouchableOpacity style={styles.actionButton}>
-                        <View style={[styles.iconCircle, { backgroundColor: '#f0f0f0' }]}>
-                            <Ionicons name="settings" size={24} color="#757575" />
+                        <View style={[styles.iconCircle, { backgroundColor: Colors.cardBackground }]}>
+                            <Ionicons name="settings" size={24} color={Colors.textSecondary} />
                         </View>
                         <Text style={styles.actionText}>Settings</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.actionButton}>
-                        <View style={[styles.iconCircle, { backgroundColor: '#ffe6e6' }]}>
+                        <View style={[styles.iconCircle, { backgroundColor: Colors.inputBackground }]}>
                             <Ionicons name="camera" size={30} color={Colors.primary} />
                         </View>
                         <Text style={styles.actionText}>Add Media</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.actionButton}>
-                        <View style={[styles.iconCircle, { backgroundColor: '#f0f0f0' }]}>
-                            <Ionicons name="shield-checkmark" size={24} color="#757575" />
+                        <View style={[styles.iconCircle, { backgroundColor: Colors.cardBackground }]}>
+                            <Ionicons name="shield-checkmark" size={24} color={Colors.textSecondary} />
                         </View>
                         <Text style={styles.actionText}>Safety</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.actionButton} onPress={signOut}>
+                        <View style={[styles.iconCircle, { backgroundColor: Colors.error + '20' }]}>
+                            <Ionicons name="log-out" size={24} color={Colors.error} />
+                        </View>
+                        <Text style={[styles.actionText, { color: Colors.error }]}>Sign Out</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -85,7 +94,7 @@ const styles = StyleSheet.create({
         height: 150,
         borderRadius: 75,
         borderWidth: 4,
-        borderColor: Colors.white,
+        borderColor: Colors.border,
     },
     editBadge: {
         position: 'absolute',
@@ -95,7 +104,7 @@ const styles = StyleSheet.create({
         padding: 8,
         borderRadius: 20,
         borderWidth: 3,
-        borderColor: Colors.white,
+        borderColor: Colors.background,
     },
     name: {
         fontSize: 28,
@@ -137,7 +146,7 @@ const styles = StyleSheet.create({
     },
     premiumCard: {
         width: '90%',
-        backgroundColor: '#111',
+        backgroundColor: Colors.cardBackground,
         borderRadius: 15,
         padding: 20,
         flexDirection: 'row',
@@ -148,25 +157,27 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.3,
         shadowRadius: 5,
         elevation: 6,
+        borderWidth: 1,
+        borderColor: Colors.primary,
     },
     premiumTitle: {
-        color: '#D4AF37', // Gold color
+        color: Colors.primary,
         fontSize: 20,
         fontWeight: 'bold',
         marginBottom: 4,
     },
     premiumSubtitle: {
-        color: '#fff',
+        color: Colors.text,
         fontSize: 14,
     },
     premiumButton: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.text,
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 25,
     },
     premiumButtonText: {
-        color: '#111',
+        color: Colors.background,
         fontWeight: 'bold',
         fontSize: 14,
     },

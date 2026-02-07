@@ -1,13 +1,16 @@
 export const Colors = {
-    primary: '#FE3C72', // Tinder-like Pink/Red
-    secondary: '#FD297B',
-    background: '#F5F5F7',
-    cardBackground: '#FFFFFF',
-    text: '#111111',
-    textSecondary: '#757575',
-    border: '#E5E5E5',
+    primary: '#E6A57E', // Rose Gold
+    secondary: '#C0C0C0', // Silver
+    background: '#0F172A', // Dark Navy
+    cardBackground: '#1E293B', // Lighter Navy/Slate
+    text: '#F8FAFC', // Off-white
+    textSecondary: '#94A3B8', // Light Gray
+    border: '#334155', // Slate border
     white: '#FFFFFF',
-    gradientStart: '#FD297B',
-    gradientEnd: '#FF655B',
-    shadow: '#000000',
+    gradientStart: '#E6A57E',
+    gradientEnd: '#C0C0C0',
+    shadow: '#000',
+    success: '#34C759',
+    inputBackground: '#1E293B',
+    error: '#EF4444',
 };

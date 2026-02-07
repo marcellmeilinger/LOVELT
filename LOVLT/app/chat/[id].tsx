@@ -1,42 +1,37 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, SafeAreaView, Image } from 'react-native';
-import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
+import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, Image } from 'react-native';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
-import { mockMatches, Match } from '@/data/mockMatches';
-import { mockUsers } from '@/data/mockUsers';
-
-interface Message {
-    id: string;
-    text: string;
-    sender: 'me' | 'them';
-    timestamp: Date;
-}
+import { mockMatches, Message } from '@/data/mockMatches';
 
 export default function ChatScreen() {
     const { id } = useLocalSearchParams();
     const router = useRouter();
-
-    // Find user details from mock data
-    const user = mockMatches.find(m => m.id === id) || mockUsers.find(u => u.id === id);
+    const match = mockMatches.find((m) => m.id === id);
 
     const [messages, setMessages] = useState<Message[]>([
-        { id: '1', text: 'Hey there! 👋', sender: 'them', timestamp: new Date() },
+        { id: '1', text: match?.lastMessage || "Hey!", sender: 'them', timestamp: '10:00 AM' },
     ]);
-    const [inputText, setInputText] = useState('');
+    const [newMessage, setNewMessage] = useState('');
 
     const sendMessage = () => {
-        if (inputText.trim()) {
-            const newMessage: Message = {
-                id: Date.now().toString(),
-                text: inputText,
-                sender: 'me',
-                timestamp: new Date(),
-            };
-            setMessages([...messages, newMessage]);
-            setInputText('');
+        if (newMessage.trim()) {
+            setMessages((prev) => [
+                ...prev,
+                { id: Date.now().toString(), text: newMessage, sender: 'me', timestamp: 'Now' },
+            ]);
+            setNewMessage('');
         }
     };
+
+    if (!match) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.errorText}>Match not found</Text>
+            </View>
+        );
+    }
 
     const renderMessage = ({ item }: { item: Message }) => {
         const isMe = item.sender === 'me';
@@ -49,53 +44,39 @@ export default function ChatScreen() {
         );
     };
 
-    if (!user) {
-        return <View style={styles.container}><Text>User not found</Text></View>;
-    }
-
     return (
         <SafeAreaView style={styles.container}>
-            <Stack.Screen
-                options={{
-                    headerShown: true,
-                    headerTitle: () => (
-                        <View style={styles.headerTitle}>
-                            <Image source={{ uri: user.image }} style={styles.headerImage} />
-                            <Text style={styles.headerName}>{user.name}</Text>
-                        </View>
-                    ),
-                    headerLeft: () => (
-                        <TouchableOpacity onPress={() => router.back()} style={{ marginLeft: 10 }}>
-                            <Ionicons name="chevron-back" size={28} color={Colors.primary} />
-                        </TouchableOpacity>
-                    ),
-                }}
-            />
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={styles.header}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                    <Ionicons name="chevron-back" size={24} color={Colors.primary} />
+                </TouchableOpacity>
+                <Image source={{ uri: match.image }} style={styles.avatar} />
+                <Text style={styles.headerTitle}>{match.name}</Text>
+            </View>
 
             <FlatList
                 data={messages}
                 renderItem={renderMessage}
-                keyExtractor={item => item.id}
+                keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.messageList}
             />
 
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                keyboardVerticalOffset={100}
-                style={styles.inputContainer}
-            >
-                <TextInput
-                    style={styles.input}
-                    value={inputText}
-                    onChangeText={setInputText}
-                    placeholder="Type a message..."
-                    placeholderTextColor="#999"
-                />
-                <TouchableOpacity onPress={sendMessage} style={styles.sendButton}>
-                    <Ionicons name="send" size={24} color={Colors.primary} />
-                </TouchableOpacity>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10}>
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Type a message..."
+                        placeholderTextColor={Colors.textSecondary}
+                        value={newMessage}
+                        onChangeText={setNewMessage}
+                    />
+                    <TouchableOpacity onPress={sendMessage} style={styles.sendButton}>
+                        <Ionicons name="send" size={24} color={Colors.primary} />
+                    </TouchableOpacity>
+                </View>
             </KeyboardAvoidingView>
-        </SafeAreaView >
+        </SafeAreaView>
     );
 }
 
@@ -104,25 +85,30 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Colors.background,
     },
-    headerTitle: {
+    header: {
         flexDirection: 'row',
         alignItems: 'center',
+        padding: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: Colors.border,
+        backgroundColor: Colors.cardBackground,
     },
-    headerImage: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+    backButton: {
         marginRight: 10,
     },
-    headerName: {
+    avatar: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        marginRight: 10,
+    },
+    headerTitle: {
         fontSize: 18,
         fontWeight: 'bold',
         color: Colors.text,
     },
     messageList: {
         padding: 20,
-        flexGrow: 1,
-        justifyContent: 'flex-end',
     },
     messageBubble: {
         maxWidth: '80%',
@@ -133,46 +119,50 @@ const styles = StyleSheet.create({
     myMessage: {
         alignSelf: 'flex-end',
         backgroundColor: Colors.primary,
-        borderBottomRightRadius: 2,
+        borderBottomRightRadius: 4,
     },
     theirMessage: {
         alignSelf: 'flex-start',
-        backgroundColor: '#fff',
-        borderBottomLeftRadius: 2,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 1,
-        elevation: 1,
+        backgroundColor: Colors.cardBackground,
+        borderBottomLeftRadius: 4,
+        borderWidth: 1,
+        borderColor: Colors.border,
     },
     messageText: {
         fontSize: 16,
-        lineHeight: 22,
     },
     myMessageText: {
-        color: '#fff',
+        color: Colors.background,
     },
     theirMessageText: {
         color: Colors.text,
     },
     inputContainer: {
         flexDirection: 'row',
-        padding: 10,
-        backgroundColor: '#fff',
         alignItems: 'center',
+        padding: 15,
         borderTopWidth: 1,
-        borderTopColor: '#f0f0f0',
+        borderTopColor: Colors.border,
+        backgroundColor: Colors.cardBackground,
     },
     input: {
         flex: 1,
-        backgroundColor: '#f5f5f5',
-        borderRadius: 25,
-        paddingHorizontal: 20,
+        backgroundColor: Colors.inputBackground,
+        borderRadius: 20,
+        paddingHorizontal: 15,
         paddingVertical: 10,
         marginRight: 10,
-        fontSize: 16,
+        color: Colors.text,
+        borderWidth: 1,
+        borderColor: Colors.border,
     },
     sendButton: {
-        padding: 10,
+        padding: 5,
+    },
+    errorText: {
+        color: Colors.error,
+        fontSize: 18,
+        textAlign: 'center',
+        marginTop: 20,
     },
 });

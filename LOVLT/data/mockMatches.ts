@@ -5,6 +5,13 @@ export interface Match extends User {
     isNew: boolean;
 }
 
+export interface Message {
+    id: string;
+    text: string;
+    sender: string;
+    timestamp: string;
+}
+
 export const mockMatches: Match[] = [
     {
         id: '2',

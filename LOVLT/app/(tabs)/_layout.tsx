@@ -10,8 +10,9 @@ export default function TabLayout() {
             screenOptions={{
                 headerShown: false,
                 tabBarStyle: {
-                    backgroundColor: Colors.white,
-                    borderTopWidth: 0,
+                    backgroundColor: Colors.cardBackground,
+                    borderTopWidth: 1,
+                    borderTopColor: Colors.border,
                     elevation: 5,
                     shadowColor: Colors.shadow,
                     shadowOffset: { width: 0, height: -2 },
